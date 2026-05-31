@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Площадь фигур — сборник задач</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #21262d;
+    --gold: #e6a817;
+    --gold-light: #f0c050;
+    --text: #e6edf3;
+    --muted: #7d8590;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    min-height: 100vh;
+    padding: 40px 16px;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+  header::before {
+    content: '';
+    display: block;
+    width: 120px; height: 3px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 0 auto 24px;
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(26px, 5vw, 50px);
+    font-weight: 900;
+    letter-spacing: -1px;
+  }
+  header h1 span { color: var(--gold); }
+  header p {
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    margin-top: 10px;
+    letter-spacing: 1px;
+  }
+  .legend {
+    display: flex; flex-wrap: wrap;
+    gap: 8px; justify-content: center;
+    margin-bottom: 44px;
+  }
+  .legend-item {
+    display: flex; align-items: center; gap: 7px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 5px 13px; border-radius: 20px;
+    font-size: 12px; font-family: 'IBM Plex Mono', monospace;
+    cursor: pointer; transition: all .2s; user-select: none;
+  }
+  .legend-item:hover { border-color: var(--gold); }
+  .legend-item.inactive { opacity: 0.35; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  .section { margin-bottom: 40px; animation: fadeUp .35s ease both; }
+  @keyframes fadeUp {
+    from { opacity:0; transform: translateY(14px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+  .section-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 14px;
+  }
+  .section-icon {
+    width: 34px; height: 34px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px; flex-shrink: 0;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 19px; font-weight: 700;
+  }
+  .section-count {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; color: var(--muted);
+    margin-left: auto;
+    background: var(--border);
+    padding: 3px 10px; border-radius: 10px;
+  }
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    position: relative;
+    overflow: hidden;
+    transition: transform .2s, border-color .2s, box-shadow .2s;
+  }
+  .card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent-color);
+    opacity: .7;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(0,0,0,.4);
+    border-color: var(--accent-color);
+  }
+  .card-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px; color: var(--accent-color);
+    margin-bottom: 7px; opacity: .8;
+  }
+  .card-text {
+    font-size: 14px; line-height: 1.65;
+    color: var(--text);
+  }
+  /* Solution block — hidden by default */
+  .solution {
+    display: none;
+    margin-top: 12px;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .solution.visible { display: block; }
+  .solution-formula {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    padding: 8px 12px;
+    background: rgba(255,255,255,.06);
+    color: var(--accent-color);
+    border-left: 2px solid var(--accent-color);
+  }
+  .solution-answer {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    padding: 8px 12px;
+    background: rgba(255,255,255,.03);
+    color: var(--gold-light);
+    border-left: 2px solid var(--gold);
+  }
+  .sol-btn {
+    margin-top: 12px;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    padding: 5px 13px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all .2s;
+    display: inline-block;
+  }
+  .sol-btn:hover {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+  }
+  .divider {
+    width: 100%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 44px 0;
+  }
+  .total-bar {
+    text-align: center; padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px; margin-top: 44px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px; color: var(--muted);
+  }
+  .total-bar strong {
+    color: var(--gold); font-size: 30px;
+    display: block; font-family: 'Playfair Display', serif;
+    margin-bottom: 4px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Площадь <span>геометрических фигур</span></h1>
+  <p>сборник задач · разные формулы · с решением</p>
+</header>
+
+<div class="legend" id="legend"></div>
+<div id="container"></div>
+<div class="total-bar"><strong id="total-count"></strong>задач в сборнике</div>
+
+<script>
+const SECTIONS = [
+  {
+    key:'rect', color:'#3b82f6', icon:'▭', title:'Прямоугольник',
+    problems:[
+      { t:'Прямоугольник имеет длину 14 см и ширину 9 см. Найдите его площадь.', f:'S = a · b', a:'S = 14 · 9 = 126 см²' },
+      { t:'Длина прямоугольника 7,5 м, ширина в 3 раза меньше длины. Найдите площадь.', f:'S = a · b', a:'b = 7,5 ÷ 3 = 2,5 м;  S = 7,5 · 2,5 = 18,75 м²' },
+      { t:'Диагональ прямоугольника 13 см, одна из сторон 5 см. Найдите площадь.', f:'b = √(d² − a²),  S = a · b', a:'b = √(169 − 25) = 12 см;  S = 5 · 12 = 60 см²' },
+      { t:'Периметр прямоугольника 44 см. Длина на 6 см больше ширины. Найдите площадь.', f:'P = 2(a+b),  S = a · b', a:'a + b = 22;  a − b = 6;  a = 14, b = 8;  S = 112 см²' },
+      { t:'Площадь прямоугольника 120 см², одна сторона 15 см. Найдите диагональ.', f:'b = S/a,  d = √(a²+b²)', a:'b = 8 см;  d = √(225+64) = 17 см' },
+    ]
+  },
+  {
+    key:'para', color:'#8b5cf6', icon:'▱', title:'Параллелограмм',
+    problems:[
+      { t:'Основание параллелограмма 18 см, высота 7 см. Найдите площадь.', f:'S = a · h', a:'S = 18 · 7 = 126 см²' },
+      { t:'Стороны параллелограмма 12 и 10 см, угол между ними 30°. Найдите площадь.', f:'S = a · b · sin α', a:'S = 12 · 10 · sin 30° = 120 · 0,5 = 60 см²' },
+      { t:'Диагонали параллелограмма 8 и 10 см, угол между ними 60°. Найдите площадь.', f:'S = ½ · d₁ · d₂ · sin φ', a:'S = ½ · 8 · 10 · sin 60° = 40 · (√3/2) = 20√3 ≈ 34,6 см²' },
+      { t:'Стороны параллелограмма 9 и 6 см, высота, опущенная на бо́льшую сторону, 4 см. Найдите площадь.', f:'S = a · h', a:'S = 9 · 4 = 36 см²' },
+      { t:'Стороны параллелограмма 5 и 8 см, угол между ними 150°. Найдите площадь.', f:'S = a · b · sin α', a:'sin 150° = 0,5;  S = 5 · 8 · 0,5 = 20 см²' },
+      { t:'Площадь параллелограмма 60 см², одна сторона 12 см. Найдите высоту, опущенную на эту сторону.', f:'h = S / a', a:'h = 60 / 12 = 5 см' },
+    ]
+  },
+  {
+    key:'square', color:'#10b981', icon:'◻', title:'Квадрат',
+    problems:[
+      { t:'Сторона квадрата равна 11 см. Найдите площадь.', f:'S = a²', a:'S = 121 см²' },
+      { t:'Диагональ квадрата 10 см. Найдите площадь.', f:'S = d² / 2', a:'S = 100 / 2 = 50 см²' },
+      { t:'Периметр квадрата 36 см. Найдите площадь.', f:'a = P/4,  S = a²', a:'a = 9 см;  S = 81 см²' },
+      { t:'Площадь квадрата 169 см². Найдите диагональ.', f:'a = √S,  d = a√2', a:'a = 13 см;  d = 13√2 ≈ 18,4 см' },
+      { t:'Диагональ квадрата 6√2 см. Найдите периметр.', f:'a = d/√2,  P = 4a', a:'a = 6 см;  P = 24 см' },
+    ]
+  },
+  {
+    key:'rhombus', color:'#ef4444', icon:'◇', title:'Ромб',
+    problems:[
+      { t:'Диагонали ромба 16 и 12 см. Найдите площадь.', f:'S = d₁ · d₂ / 2', a:'S = 16 · 12 / 2 = 96 см²' },
+      { t:'Сторона ромба 8 см, один из углов 45°. Найдите площадь.', f:'S = a² · sin α', a:'S = 64 · sin 45° = 64 · (√2/2) = 32√2 ≈ 45,3 см²' },
+      { t:'Сторона ромба 10 см, высота 6 см. Найдите площадь.', f:'S = a · h', a:'S = 10 · 6 = 60 см²' },
+      { t:'Периметр ромба 52 см, одна диагональ 24 см. Найдите площадь.', f:'S = d₁ · d₂ / 2', a:'a = 13;  d₂/2 = √(169−144) = 5;  d₂ = 10;  S = 24·10/2 = 120 см²' },
+      { t:'Стороны ромба 13 см, одна диагональ 10 см. Найдите вторую диагональ и площадь.', f:'d₂ = 2√(a²−(d₁/2)²),  S = d₁·d₂/2', a:'d₂ = 2√(169−25) = 24 см;  S = 10·24/2 = 120 см²' },
+      { t:'Острый угол ромба 60°, сторона 7 см. Найдите площадь.', f:'S = a² · sin α', a:'S = 49 · sin 60° = 49·(√3/2) = 49√3/2 ≈ 42,4 см²' },
+    ]
+  },
+  {
+    key:'trap', color:'#f97316', icon:'⏢', title:'Трапеция',
+    problems:[
+      { t:'Основания трапеции 12 и 8 см, высота 5 см. Найдите площадь.', f:'S = (a+b)/2 · h', a:'S = (12+8)/2 · 5 = 50 см²' },
+      { t:'Средняя линия трапеции 15 см, высота 8 см. Найдите площадь.', f:'S = m · h', a:'S = 15 · 8 = 120 см²' },
+      { t:'Основания трапеции 6 и 14 см, боковые стороны равны 5 см. Найдите площадь.', f:'h = √(c²−((b−a)/2)²)', a:'h = √(25−16) = 3 см;  S = (6+14)/2 · 3 = 30 см²' },
+      { t:'Диагонали равнобедренной трапеции 10 см, угол между ними 60°. Найдите площадь.', f:'S = ½ · d₁ · d₂ · sin φ', a:'S = ½ · 10 · 10 · sin 60° = 25√3 ≈ 43,3 см²' },
+      { t:'Основания трапеции 5 и 11 см, высота 4 см. Найдите площадь и среднюю линию.', f:'S = (a+b)/2 · h,  m = (a+b)/2', a:'m = 8 см;  S = 8 · 4 = 32 см²' },
+      { t:'Площадь трапеции 70 см², основания 8 и 12 см. Найдите высоту.', f:'h = 2S / (a+b)', a:'h = 140 / 20 = 7 см' },
+      { t:'Прямоугольная трапеция: основания 10 и 6 см, боковая наклонная сторона 5 см. Найдите площадь.', f:'h = √(c²−(a−b)²),  S = (a+b)/2 · h', a:'h = √(25−16) = 3 см;  S = (10+6)/2 · 3 = 24 см²' },
+    ]
+  },
+  {
+    key:'tri', color:'#06b6d4', icon:'△', title:'Произвольный треугольник',
+    problems:[
+      { t:'Основание треугольника 16 см, высота 9 см. Найдите площадь.', f:'S = ½ · a · h', a:'S = ½ · 16 · 9 = 72 см²' },
+      { t:'Две стороны треугольника 7 и 10 см, угол между ними 30°. Найдите площадь.', f:'S = ½ · a · b · sin C', a:'S = ½ · 7 · 10 · 0,5 = 17,5 см²' },
+      { t:'Стороны треугольника 5, 12, 13 см. Найдите площадь.', f:'Признак прямоугольности: a²+b²=c²', a:'5²+12² = 13² ✓  (прямоугольный);  S = ½·5·12 = 30 см²' },
+      { t:'Стороны треугольника 8, 15, 17 см. Найдите площадь по формуле Герона.', f:'p = (a+b+c)/2,  S = √(p(p−a)(p−b)(p−c))', a:'p = 20;  S = √(20·12·5·3) = √3600 = 60 см²' },
+      { t:'Две стороны треугольника 6 и 14 см, угол между ними 120°. Найдите площадь.', f:'S = ½ · a · b · sin C', a:'S = ½·6·14·sin120° = 42·(√3/2) = 21√3 ≈ 36,4 см²' },
+      { t:'Стороны треугольника 13, 14, 15 см. Найдите площадь по формуле Герона.', f:'S = √(p(p−a)(p−b)(p−c))', a:'p = 21;  S = √(21·8·7·6) = √7056 = 84 см²' },
+      { t:'Площадь треугольника 48 см², основание 12 см. Найдите высоту.', f:'h = 2S / a', a:'h = 96 / 12 = 8 см' },
+      { t:'Стороны треугольника 10, 10, 12 см. Найдите площадь.', f:'Провести высоту из вершины при основании 12', a:'h = √(100−36) = 8 см;  S = ½·12·8 = 48 см²' },
+    ]
+  },
+  {
+    key:'tri-eq', color:'#84cc16', icon:'▲', title:'Равносторонний треугольник',
+    problems:[
+      { t:'Сторона равностороннего треугольника 6 см. Найдите площадь.', f:'S = a²√3 / 4', a:'S = 36√3/4 = 9√3 ≈ 15,6 см²' },
+      { t:'Высота равностороннего треугольника 6√3 см. Найдите площадь.', f:'h = a√3/2  →  a = 2h/√3', a:'a = 12 см;  S = 144√3/4 = 36√3 ≈ 62,4 см²' },
+      { t:'Периметр равностороннего треугольника 24 см. Найдите площадь.', f:'a = P/3,  S = a²√3/4', a:'a = 8 см;  S = 64√3/4 = 16√3 ≈ 27,7 см²' },
+      { t:'Площадь равностороннего треугольника 25√3 см². Найдите его сторону.', f:'a = √(4S/√3)', a:'a² = 100;  a = 10 см' },
+      { t:'Вписанная окружность равностороннего треугольника имеет радиус 3 см. Найдите площадь треугольника.', f:'r = a/(2√3),  S = a²√3/4', a:'a = 6√3 см;  S = (6√3)²·√3/4 = 108·√3/4 = 27√3 ≈ 46,8 см²' },
+    ]
+  },
+  {
+    key:'tri-rt', color:'#ec4899', icon:'◺', title:'Прямоугольный треугольник',
+    problems:[
+      { t:'Катеты прямоугольного треугольника 6 и 8 см. Найдите площадь.', f:'S = ½ · a · b', a:'S = ½ · 6 · 8 = 24 см²' },
+      { t:'Гипотенуза 10 см, один катет 6 см. Найдите площадь.', f:'b = √(c²−a²),  S = ½·a·b', a:'b = 8 см;  S = 24 см²' },
+      { t:'Гипотенуза 13 см, острый угол 30°. Найдите площадь.', f:'a = c·sin A,  b = c·cos A,  S = ½·a·b', a:'a = 6,5;  b = 13·(√3/2);  S = ½·6,5·13(√3/2) ≈ 36,6 см²' },
+      { t:'Высота на гипотенузу 4,8 см, гипотенуза 10 см. Найдите площадь.', f:'S = ½ · c · hc', a:'S = ½ · 10 · 4,8 = 24 см²' },
+      { t:'Катет прямоугольного треугольника 5 см, прилежащий острый угол 60°. Найдите площадь.', f:'tg A = a/b  →  a = b·tg A', a:'a = 5·tg60° = 5√3;  S = ½·5·5√3 = 12,5√3 ≈ 21,7 см²' },
+      { t:'Проекция катета на гипотенузу равна 4 см, гипотенуза 9 см. Найдите катет и площадь треугольника.', f:'a = √(c · d),  S = ½·a·b', a:'a = √(9·4) = 6;  b = √(81−36) = √45 = 3√5;  S = ½·6·3√5 = 9√5 ≈ 20,1 см²' },
+    ]
+  }
+];
+
+const legend = document.getElementById('legend');
+const container = document.getElementById('container');
+const totalEl = document.getElementById('total-count');
+const active = new Set(SECTIONS.map(s=>s.key));
+
+function render(){
+  container.innerHTML='';
+  let num=0;
+  const visible=SECTIONS.filter(s=>active.has(s.key));
+  visible.forEach((sec,si)=>{
+    const wrap=document.createElement('div');
+    wrap.className='section';
+    wrap.style.animationDelay=`${si*0.05}s`;
+
+    const hdr=document.createElement('div'); hdr.className='section-header';
+    const ico=document.createElement('div'); ico.className='section-icon';
+    ico.style.background=sec.color+'22'; ico.style.color=sec.color; ico.textContent=sec.icon;
+    const ttl=document.createElement('div'); ttl.className='section-title';
+    ttl.style.color=sec.color; ttl.textContent=sec.title;
+    const cnt=document.createElement('div'); cnt.className='section-count';
+    cnt.textContent=sec.problems.length+' задач';
+    hdr.append(ico,ttl,cnt); wrap.appendChild(hdr);
+
+    const grid=document.createElement('div'); grid.className='cards-grid';
+    sec.problems.forEach(p=>{
+      num++;
+      const card=document.createElement('div');
+      card.className='card';
+      card.style.setProperty('--accent-color',sec.color);
+
+      const n=document.createElement('div'); n.className='card-num';
+      n.textContent=`ЗАДАЧА ${String(num).padStart(2,'0')}`;
+
+      const tx=document.createElement('div'); tx.className='card-text';
+      tx.textContent=p.t;
+
+      const sol=document.createElement('div'); sol.className='solution';
+      const sf=document.createElement('div'); sf.className='solution-formula'; sf.textContent='Формула: '+p.f;
+      const sa=document.createElement('div'); sa.className='solution-answer'; sa.textContent='Ответ: '+p.a;
+      sol.append(sf,sa);
+
+      const btn=document.createElement('button'); btn.className='sol-btn';
+      btn.textContent='▶ решение';
+      btn.onclick=()=>{
+        const open=sol.classList.toggle('visible');
+        btn.textContent=open?'▼ скрыть':'▶ решение';
+      };
+
+      card.append(n,tx,btn,sol);
+      grid.appendChild(card);
+    });
+    wrap.appendChild(grid);
+    container.appendChild(wrap);
+    if(si<visible.length-1){const d=document.createElement('div');d.className='divider';container.appendChild(d);}
+  });
+  let total=0; SECTIONS.forEach(s=>active.has(s.key)&&(total+=s.problems.length));
+  totalEl.textContent=total+' ';
+}
+
+SECTIONS.forEach(sec=>{
+  const item=document.createElement('div');
+  item.className='legend-item';
+  item.dataset.key=sec.key;
+  const dot=document.createElement('div'); dot.className='dot'; dot.style.background=sec.color;
+  item.style.color=sec.color;
+  item.append(dot, document.createTextNode(sec.title));
+  item.onclick=()=>{
+    if(active.has(sec.key)){if(active.size===1)return; active.delete(sec.key); item.classList.add('inactive');}
+    else{active.add(sec.key); item.classList.remove('inactive');}
+    render();
+  };
+  legend.appendChild(item);
+});
+
+render();
+</script>
+</body>
+</html>
